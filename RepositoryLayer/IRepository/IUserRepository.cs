@@ -9,8 +9,7 @@ namespace RepositoryLayer.IRepository
 {
     public interface IUserRepository
     {
-        Task<User?> GetByEmailAsync(string email);
-        Task<User?> GetByIdAsync(string id);
-        Task CreateAsync(User user);
+        Task<User?> GetByEmail(string email);
+        Task Create(User user);
     }
 }

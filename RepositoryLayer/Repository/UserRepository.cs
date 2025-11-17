@@ -1,6 +1,7 @@
 ﻿using DomainLayer.Model;
 using MongoDB.Driver;
 using RepositoryLayer.Database;
+using RepositoryLayer.IRepository;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,32 +10,22 @@ using System.Threading.Tasks;
 
 namespace RepositoryLayer.Repository
 {
-    public class UserRepository
+    public class UserRepository : IUserRepository
     {
-        private readonly MongoDbContext _context;
+        private readonly IMongoCollection<User> _users;
 
-
-        public UserRepository(MongoDbContext context)
+        public UserRepository(MongoDbConfig config)
         {
-            _context = context;
+            var client = new MongoClient(config.ConnectionString);
+            var db = client.GetDatabase(config.DatabaseName);
+            _users = db.GetCollection<User>(config.UserCollection);
         }
 
+        public async Task<User?> GetByEmail(string email) =>
+            await _users.Find(u => u.Email == email).FirstOrDefaultAsync();
 
-        public async Task<User?> GetByEmailAsync(string email)
-        {
-            return await _context.Users.Find(u => u.Email.ToLower() == email.ToLower()).FirstOrDefaultAsync();
-        }
-
-
-        public async Task<User?> GetByIdAsync(string id)
-        {
-            return await _context.Users.Find(u => u.Id == id).FirstOrDefaultAsync();
-        }
-
-
-        public async Task CreateAsync(User user)
-        {
-            await _context.Users.InsertOneAsync(user);
-        }
+        public async Task Create(User user) =>
+            await _users.InsertOneAsync(user);
     }
+}
 }

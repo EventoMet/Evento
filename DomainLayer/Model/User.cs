@@ -1,4 +1,6 @@
-﻿using System;
+﻿using MongoDB.Bson.Serialization.Attributes;
+using MongoDB.Bson;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,9 +10,15 @@ namespace DomainLayer.Model
 {
     public class User
     {
-        public string Id { get; set; } 
-        public string Email { get; set; } 
-        public string PasswordHash { get; set; } 
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string Id { get; set; }
+
+        [BsonElement("email")]
+        public string Email { get; set; } = string.Empty;
+
+        [BsonElement("passwordHash")]
+        public string PasswordHash{ get; set; } = string.Empty;
         public string FullName { get; set; } 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }

@@ -1,24 +1,30 @@
+using RepositoryLayer.Database;
+using RepositoryLayer.IRepository;
+using RepositoryLayer.Repository;
+using ServiceLayer.Service;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Read Mongo config
+var mongoConfig = builder.Configuration.GetSection("MongoDbConfig").Get<MongoDbConfig>();
+builder.Services.AddSingleton(mongoConfig);
 
+// Repos
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+// Services
+builder.Services.AddScoped<AuthService>();
+
+// Controllers
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.MapControllers();
 
